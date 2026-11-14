@@ -71,7 +71,7 @@ export default function StarCore() {
     let visible = true;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const box = canvas.getBoundingClientRect();
       width = box.width;
       height = box.height;
@@ -120,15 +120,8 @@ export default function StarCore() {
         ctx.stroke();
       };
 
+      // The halo behind the star is a CSS layer (.hero__core::before), not drawn here.
       ctx.clearRect(0, 0, width, height);
-
-      const halo = ctx.createRadialGradient(midX, midY, 0, midX, midY, unit * 3.2);
-      const breathe = 0.2 + 0.08 * Math.sin(t * 1.4);
-      halo.addColorStop(0, `rgba(92, 200, 255, ${breathe})`);
-      halo.addColorStop(0.35, "rgba(4, 102, 200, 0.12)");
-      halo.addColorStop(1, "rgba(4, 102, 200, 0)");
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, width, height);
 
       for (const [index, ring] of RINGS.entries()) {
         const cosX = Math.cos(ring.tiltX);
@@ -143,19 +136,25 @@ export default function StarCore() {
           return [x * cosZ - y1 * sinZ, x * sinZ + y1 * cosZ, z1];
         };
         let previous = project(at(0));
-        for (let step = 1; step <= 72; step++) {
-          const next = project(at((step / 72) * Math.PI * 2));
+        for (let step = 1; step <= 48; step++) {
+          const next = project(at((step / 48) * Math.PI * 2));
           if (step % 3 !== 0) line(previous, next, "4, 102, 200", 0.75, 1);
           previous = next;
         }
         const satellite = project(at(t * ring.speed + index * 2.1));
-        ctx.fillStyle = `rgba(255, 166, 61, ${0.4 + satellite.depth * 0.6})`;
-        ctx.shadowColor = "#ffa63d";
-        ctx.shadowBlur = 16;
-        ctx.beginPath();
-        ctx.arc(satellite.x, satellite.y, 3 + satellite.depth * 2.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+        const size = 3 + satellite.depth * 2.5;
+        const glow = 0.4 + satellite.depth * 0.6;
+        // Glow is stacked translucent discs rather than shadowBlur, which is slow in Firefox.
+        for (const [scale, alpha] of [
+          [3.2, 0.1],
+          [2, 0.22],
+          [1, 1],
+        ]) {
+          ctx.fillStyle = `rgba(255, 166, 61, ${glow * alpha})`;
+          ctx.beginPath();
+          ctx.arc(satellite.x, satellite.y, size * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       const corners = star.verts.map(project);
@@ -176,9 +175,10 @@ export default function StarCore() {
     };
 
     const onMove = (e: PointerEvent) => {
-      const box = canvas.getBoundingClientRect();
-      target.x = ((e.clientX - box.left) / box.width - 0.5) * 2;
-      target.y = ((e.clientY - box.top) / box.height - 0.5) * 2;
+      // Relative to the window, not the canvas: measuring the canvas here would force a
+      // layout pass on every pointer move.
+      target.x = (e.clientX / window.innerWidth - 0.5) * 2;
+      target.y = (e.clientY / window.innerHeight - 0.5) * 2;
     };
     const onResize = () => {
       resize();

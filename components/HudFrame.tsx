@@ -43,8 +43,10 @@ export default function HudFrame() {
   return (
     <div className="hud">
       <div className="hud__border" />
-      <div className="hud__trace" />
-      <div className="hud__trace hud__trace--b" />
+      <div className="hud__edge hud__edge--t" />
+      <div className="hud__edge hud__edge--r" />
+      <div className="hud__edge hud__edge--b" />
+      <div className="hud__edge hud__edge--l" />
       <div className="hud__ticks hud__ticks--l" />
       <div className="hud__ticks hud__ticks--r" />
       <span className="hud__corner hud__corner--tl" />

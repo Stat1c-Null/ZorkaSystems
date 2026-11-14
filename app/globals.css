@@ -2,11 +2,11 @@
 
 /* ───────────────────────── Tokens ───────────────────────── */
 
-@property --sweep {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
+/*
+  Performance rule for this file: ambient (always-running) animations may only
+  change translate, scale, rotate or opacity, so the browser can run them on the
+  compositor without repainting. No backdrop-filter, and no large blur filters.
+*/
 
 :root {
   /* Brand palette */
@@ -97,9 +97,37 @@ body {
 
 /* ───────────────────────── Keyframes ───────────────────────── */
 
-@keyframes sweep {
+/* A light that crosses its (clipped) parent once per loop. */
+@keyframes run {
+  from {
+    translate: -100% 0;
+  }
   to {
-    --sweep: 360deg;
+    translate: 100% 0;
+  }
+}
+
+/* One lap of the HUD frame is split across four edges; each edge is lit for a quarter of it. */
+@keyframes lap {
+  0% {
+    translate: var(--from);
+    opacity: 1;
+  }
+  25% {
+    translate: var(--to);
+    opacity: 1;
+  }
+  25.01%,
+  100% {
+    translate: var(--to);
+    opacity: 0;
+  }
+}
+
+/* Scrolls a repeating pattern by exactly one period. */
+@keyframes slide-y {
+  to {
+    translate: 0 var(--period);
   }
 }
 
@@ -166,23 +194,9 @@ body {
   }
 }
 
-@keyframes ticks {
-  to {
-    background-position: 0 240px;
-  }
-}
-
 @keyframes marquee {
   to {
     translate: -50% 0;
-  }
-}
-
-@keyframes floor {
-  to {
-    background-position:
-      0 64px,
-      0 0;
   }
 }
 
@@ -204,10 +218,10 @@ body {
 
 @keyframes glint {
   0% {
-    left: -20%;
+    translate: -143% 0;
   }
   100% {
-    left: 110%;
+    translate: 786% 0;
   }
 }
 
@@ -279,12 +293,10 @@ body {
 @keyframes page-in {
   0% {
     opacity: 0;
-    filter: blur(6px) saturate(0.4);
     translate: 0 14px;
   }
   100% {
     opacity: 1;
-    filter: none;
     translate: 0 0;
   }
 }
@@ -324,7 +336,7 @@ body {
 
 @keyframes travel {
   0% {
-    left: 0;
+    translate: calc(-100% + 20px) 0;
     opacity: 0;
   }
   10%,
@@ -332,7 +344,7 @@ body {
     opacity: 1;
   }
   100% {
-    left: 100%;
+    translate: 20px 0;
     opacity: 0;
   }
 }
@@ -366,21 +378,20 @@ body {
   width: 70vmax;
   height: 70vmax;
   border-radius: 50%;
-  filter: blur(90px);
   opacity: 0.5;
 }
 
 .backdrop__aurora--a {
   top: -30vmax;
   left: -20vmax;
-  background: radial-gradient(circle, var(--cobalt), transparent 65%);
+  background: radial-gradient(circle closest-side, var(--cobalt), transparent);
   animation: drift-a 26s ease-in-out infinite;
 }
 
 .backdrop__aurora--b {
   right: -25vmax;
   bottom: -35vmax;
-  background: radial-gradient(circle, var(--navy), transparent 65%);
+  background: radial-gradient(circle closest-side, var(--navy), transparent);
   animation: drift-b 34s ease-in-out infinite;
 }
 
@@ -434,33 +445,62 @@ body {
   border: 1px solid rgb(4 102 200 / 0.3);
 }
 
-.hud__trace {
+/* The tracer: four clipped edge strips, each with a light that crosses it in turn. */
+.hud__edge {
   position: absolute;
-  inset: 0;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--sweep),
-    transparent 0 64%,
-    var(--azure) 76%,
-    var(--ion) 81%,
-    var(--dawn) 82.5%,
-    transparent 84%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: sweep 9s linear infinite;
+  overflow: hidden;
 }
 
-.hud__trace--b {
-  opacity: 0.6;
-  animation-duration: 15s;
-  animation-direction: reverse;
+.hud__edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--dir),
+    transparent 45%,
+    var(--azure) 80%,
+    var(--ion) 93%,
+    var(--dawn) 98%,
+    transparent
+  );
+  animation: lap 12s linear infinite backwards;
+  animation-delay: var(--wait);
+}
+
+.hud__edge--t {
+  inset: 0 0 auto;
+  height: 2px;
+  --dir: 90deg;
+  --from: -100% 0;
+  --to: 100% 0;
+  --wait: 0s;
+}
+
+.hud__edge--r {
+  inset: 0 0 0 auto;
+  width: 2px;
+  --dir: 180deg;
+  --from: 0 -100%;
+  --to: 0 100%;
+  --wait: 3s;
+}
+
+.hud__edge--b {
+  inset: auto 0 0;
+  height: 2px;
+  --dir: 270deg;
+  --from: 100% 0;
+  --to: -100% 0;
+  --wait: 6s;
+}
+
+.hud__edge--l {
+  inset: 0 auto 0 0;
+  width: 2px;
+  --dir: 0deg;
+  --from: 0 100%;
+  --to: 0 -100%;
+  --wait: 9s;
 }
 
 .hud__ticks {
@@ -468,9 +508,17 @@ body {
   top: 18%;
   bottom: 18%;
   width: 5px;
-  background: repeating-linear-gradient(180deg, rgb(92 200 255 / 0.55) 0 1px, transparent 1px 12px);
+  overflow: hidden;
   mask: linear-gradient(180deg, transparent, #000 20% 80%, transparent);
-  animation: ticks 9s linear infinite;
+}
+
+.hud__ticks::before {
+  content: "";
+  position: absolute;
+  inset: -240px 0 0;
+  --period: 240px;
+  background: repeating-linear-gradient(180deg, rgb(92 200 255 / 0.55) 0 1px, transparent 1px 12px);
+  animation: slide-y 9s linear infinite;
 }
 
 .hud__ticks--l {
@@ -479,6 +527,9 @@ body {
 
 .hud__ticks--r {
   right: 3px;
+}
+
+.hud__ticks--r::before {
   animation-direction: reverse;
 }
 
@@ -580,8 +631,7 @@ body {
   gap: 0.7em;
   padding: 8px 14px 8px 10px;
   pointer-events: auto;
-  background: rgb(0 10 31 / 0.6);
-  backdrop-filter: blur(8px);
+  background: rgb(0 10 31 / 0.86);
   border: 1px solid rgb(4 102 200 / 0.35);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   font-family: var(--display);
@@ -620,8 +670,7 @@ body {
   display: grid;
   place-content: center;
   gap: 6px;
-  background: rgb(0 10 31 / 0.6);
-  backdrop-filter: blur(8px);
+  background: rgb(0 10 31 / 0.86);
   border: 1px solid rgb(4 102 200 / 0.45);
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px);
   cursor: pointer;
@@ -815,8 +864,13 @@ body {
   );
   background: linear-gradient(110deg, var(--azure), var(--accent), var(--azure), var(--accent)) 0 0 /
     200% 100%;
-  animation: flow 5s linear infinite;
   transition: color 0.25s;
+}
+
+/* The border gradient only flows while the button is in use; the sheen below stays ambient. */
+.btn:hover,
+.btn:focus-visible {
+  animation: flow 5s linear infinite;
 }
 
 .btn::before {
@@ -881,34 +935,25 @@ body {
 
 .panel {
   position: relative;
-  background: linear-gradient(160deg, rgb(2 62 125 / 0.2), rgb(0 18 51 / 0.72));
+  background: linear-gradient(160deg, rgb(2 62 125 / 0.26), rgb(0 18 51 / 0.86));
   border: 1px solid rgb(4 102 200 / 0.28);
-  backdrop-filter: blur(6px);
+  /* Clips the edge lights below without creating a scroll container. */
+  overflow: clip;
 }
 
+/* Edge lights: one streak along the top edge and one along the bottom, moved by translate only. */
 .panel::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 2;
-  padding: 1px;
   pointer-events: none;
-  background: conic-gradient(
-    from var(--sweep),
-    transparent 0 70%,
-    var(--accent-2) 82%,
-    var(--accent) 88%,
-    transparent 90%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: sweep var(--trace, 7s) linear infinite;
+  background:
+    linear-gradient(90deg, transparent 55%, var(--accent-2) 85%, var(--accent) 96%, transparent) top /
+      100% 1px no-repeat,
+    linear-gradient(90deg, transparent 20%, var(--accent) 32%, var(--accent-2) 45%, transparent 70%)
+      bottom / 100% 1px no-repeat;
+  animation: run var(--trace, 7s) linear infinite;
   animation-delay: var(--trace-delay, 0s);
 }
 
@@ -938,6 +983,7 @@ body {
   content: "";
   position: absolute;
   top: 0;
+  left: 0;
   width: 14%;
   height: 100%;
   background: linear-gradient(90deg, transparent, var(--ion), var(--dawn), transparent);
@@ -1085,11 +1131,19 @@ body {
   height: 46%;
   transform: perspective(520px) rotateX(64deg);
   transform-origin: bottom;
+  overflow: hidden;
+  mask: linear-gradient(180deg, transparent, #000 85%);
+}
+
+.hero__floor::before {
+  content: "";
+  position: absolute;
+  inset: -64px 0 0;
+  --period: 64px;
   background:
     linear-gradient(rgb(92 200 255 / 0.35) 1.5px, transparent 1.5px) 0 0 / 100% 64px,
     linear-gradient(90deg, rgb(4 102 200 / 0.4) 1.5px, transparent 1.5px) 0 0 / 64px 100%;
-  mask: linear-gradient(180deg, transparent, #000 85%);
-  animation: floor 2.4s linear infinite;
+  animation: slide-y 2.4s linear infinite;
 }
 
 .hero__core {
@@ -1099,6 +1153,21 @@ body {
   bottom: 0;
   width: min(64vw, 118svh);
   z-index: 1;
+}
+
+/* The star's halo. It used to be redrawn on the canvas every frame; here only its opacity animates. */
+.hero__core::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle closest-side at 50% 48%,
+    rgb(92 200 255 / 0.3),
+    rgb(4 102 200 / 0.14) 40%,
+    transparent
+  );
+  animation: pulse 4.5s ease-in-out infinite;
 }
 
 .hero__core canvas {
@@ -1163,8 +1232,7 @@ body {
   overflow: hidden;
   margin-bottom: calc(var(--frame) + 22px);
   border-block: 1px solid rgb(4 102 200 / 0.35);
-  background: rgb(0 10 31 / 0.55);
-  backdrop-filter: blur(6px);
+  background: rgb(0 10 31 / 0.8);
 }
 
 .ticker__track {
@@ -1443,15 +1511,19 @@ body {
 .steps::after {
   content: "";
   position: absolute;
-  top: 1px;
-  width: 11px;
-  height: 11px;
-  margin-left: -5px;
-  rotate: 45deg;
-  background: var(--dawn);
-  box-shadow:
-    0 0 14px var(--dawn),
-    0 0 40px var(--dawn);
+  top: -14px;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  pointer-events: none;
+  /* A full-width carrier with the glowing marker painted at its right end, so translate can move it. */
+  background: radial-gradient(
+      closest-side,
+      var(--dawn) 0 13%,
+      rgb(255 166 61 / 0.5) 16%,
+      transparent
+    )
+    right center / 40px 40px no-repeat;
   animation: travel 7s linear infinite;
 }
 
@@ -1570,11 +1642,19 @@ body {
   position: absolute;
   inset: 0;
   z-index: -1;
+  overflow: hidden;
+  mask: radial-gradient(80% 120% at 100% 50%, #000, transparent 70%);
+}
+
+.cta__grid::before {
+  content: "";
+  position: absolute;
+  inset: -40px 0 0;
+  --period: 40px;
   background:
     linear-gradient(rgb(4 102 200 / 0.18) 1px, transparent 1px) 0 0 / 100% 40px,
     linear-gradient(90deg, rgb(4 102 200 / 0.18) 1px, transparent 1px) 0 0 / 40px 100%;
-  mask: radial-gradient(80% 120% at 100% 50%, #000, transparent 70%);
-  animation: floor 3s linear infinite reverse;
+  animation: slide-y 3s linear infinite reverse;
 }
 
 .footer {
