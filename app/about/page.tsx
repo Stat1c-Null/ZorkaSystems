@@ -50,7 +50,7 @@ export default function AboutPage() {
               Zorka means star. For centuries a star was how you found your way: a fixed point to
               steer by when the map ran out.
             </p>
-            <p className="muted" style={{ maxWidth: "56ch" }}>
+            <p className="muted prose">
               That is the job we take on. Most projects start with a goal and a lot of unknowns. We
               turn the goal into a plan, the plan into working software, and keep the direction
               steady while the details change.

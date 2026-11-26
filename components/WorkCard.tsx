@@ -8,7 +8,6 @@ export default function WorkCard({ project, index = 0 }: { project: Project; ind
     "--accent": project.theme.accent,
     "--accent-2": project.theme.glow,
     "--i": index,
-    "--trace": `${6 + (index % 3) * 1.5}s`,
   } as CSSProperties;
 
   return (

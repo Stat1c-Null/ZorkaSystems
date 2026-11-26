@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Saira, Tektur } from "next/font/google";
 import Backdrop from "@/components/Backdrop";
 import { Footer } from "@/components/Chrome";
-import HudFrame from "@/components/HudFrame";
-import Menu from "@/components/Menu";
+import Header from "@/components/Header";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -23,11 +22,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <Backdrop />
-        <HudFrame />
-        <Menu />
+        <Header />
         <main id="main">{children}</main>
         <Footer />
-        <div className="overlay" aria-hidden="true" />
       </body>
     </html>
   );

@@ -20,7 +20,7 @@ export default function PortfolioPage() {
         <ButtonLink href="/services">What we build</ButtonLink>
       </PageHead>
 
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section section--flush">
         <PortfolioGrid projects={projects} />
       </section>
 

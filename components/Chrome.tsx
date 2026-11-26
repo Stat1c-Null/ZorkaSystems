@@ -1,7 +1,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { nav, site } from "@/lib/site";
+import LogoMark from "./LogoMark";
 import Reveal from "./Reveal";
+
+/** The logo and company name, linking home. Used in the header and the footer. */
+export function Brand({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" className="brand" aria-label={`${site.name}, home`} onClick={onClick}>
+      <LogoMark />
+      <span>{site.name}</span>
+    </Link>
+  );
+}
 
 /** Button-styled link used for navigation between pages. */
 export function ButtonLink({
@@ -28,12 +39,7 @@ export function CallToAction({ title = "Have a project in mind?" }: { title?: st
   return (
     <Reveal>
       <section className="cta panel">
-        <div className="cta__grid" aria-hidden="true" />
-        <h2 className="cta__title">
-          <span className="glitch" data-text={title}>
-            {title}
-          </span>
-        </h2>
+        <h2 className="cta__title">{title}</h2>
         <p className="lede">
           Tell us what you want to build. We reply with questions, a rough plan and an honest view of
           what it takes.
@@ -52,16 +58,31 @@ export function CallToAction({ title = "Have a project in mind?" }: { title?: st
 export function Footer() {
   return (
     <footer className="footer">
-      <nav className="footer__nav" aria-label="Footer">
-        {nav.map((item) => (
-          <Link key={item.href} href={item.href}>
-            {item.label}
-          </Link>
-        ))}
-      </nav>
-      <p>
-        © {new Date().getFullYear()} {site.name}
-      </p>
+      <div className="footer__top">
+        <div className="footer__brand">
+          <Brand />
+          <p>{site.description}</p>
+        </div>
+        <nav className="footer__col" aria-label="Footer">
+          <h2>Pages</h2>
+          {nav.map((item) => (
+            <Link key={item.href} href={item.href}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="footer__col">
+          <h2>Start a conversation</h2>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <Link href="/contact">Tell us about your project</Link>
+        </div>
+      </div>
+      <div className="footer__base">
+        <p>
+          © {new Date().getFullYear()} {site.name}
+        </p>
+        <p>{site.tagline}</p>
+      </div>
     </footer>
   );
 }

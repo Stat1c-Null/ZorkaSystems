@@ -6,7 +6,6 @@ import { ButtonLink } from "@/components/Chrome";
 import Gallery from "@/components/Gallery";
 import ProjectMedia from "@/components/ProjectMedia";
 import Reveal from "@/components/Reveal";
-import Scramble from "@/components/Scramble";
 import { categoryLabels, getProject, projects } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,11 +44,7 @@ export default async function ProjectPage({ params }: Props) {
           </span>
           {project.demo && <span className="tag tag--demo">Test project, placeholder content</span>}
         </div>
-        <h1 className="page-head__title">
-          <span className="glitch" data-text={project.title}>
-            <Scramble text={project.title} />
-          </span>
-        </h1>
+        <h1 className="page-head__title">{project.title}</h1>
         <p className="lede">{project.tagline}</p>
       </header>
 

@@ -37,7 +37,7 @@ export default function ServicesPage() {
               <div className="service__detail">
                 <div>
                   <h3 className="tag">What you get</h3>
-                  <ul className="checks" style={{ marginTop: 14 }}>
+                  <ul className="checks">
                     {service.deliverables.map((item, i) => (
                       <li key={item} style={{ "--i": i } as CSSProperties}>
                         {item}
@@ -47,7 +47,7 @@ export default function ServicesPage() {
                 </div>
                 <div>
                   <h3 className="tag">Built with</h3>
-                  <ul className="stack" style={{ marginTop: 14 }}>
+                  <ul className="stack">
                     {service.stack.map((item) => (
                       <li key={item}>{item}</li>
                     ))}

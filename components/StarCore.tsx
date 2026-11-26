@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 
 type Vec = [number, number, number];
+type Point = { x: number; y: number; depth: number };
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 
@@ -47,12 +48,22 @@ function buildStar() {
 }
 
 const RINGS = [
-  { radius: 2.15, tiltX: 1.25, tiltZ: 0.3, speed: 0.5 },
-  { radius: 2.55, tiltX: 1.05, tiltZ: -0.7, speed: -0.33 },
-  { radius: 2.95, tiltX: 1.4, tiltZ: 1.1, speed: 0.22 },
+  { radius: 2.0, tiltX: 1.25, tiltZ: 0.3, speed: 0.16 },
+  { radius: 2.35, tiltX: 1.05, tiltZ: -0.7, speed: -0.11 },
+  { radius: 2.7, tiltX: 1.4, tiltZ: 1.1, speed: 0.07 },
 ];
 
-/** The hero centrepiece: a wireframe star that rotates on its own and leans toward the pointer. */
+/**
+ * Lines are sorted into a few brightness bands by depth, and each band is drawn as one path.
+ * That is about ten stroke calls a frame instead of one per line.
+ */
+const BANDS = 5;
+const LAYERS = [
+  { rgb: "4, 102, 200", strength: 0.85, width: 1 }, // orbit rings and the inner solid
+  { rgb: "150, 220, 255", strength: 0.9, width: 1 }, // the spikes
+];
+
+/** The hero centrepiece: a wireframe star that turns slowly and leans a little toward the pointer. */
 export default function StarCore() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -63,6 +74,7 @@ export default function StarCore() {
 
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const star = buildStar();
+    const buckets = LAYERS.map(() => Array.from({ length: BANDS }, () => [] as number[]));
     const target = { x: 0, y: 0 };
     const lean = { x: 0, y: 0 };
     let width = 0;
@@ -81,48 +93,43 @@ export default function StarCore() {
     };
 
     const draw = (ms: number) => {
-      const t = still ? 2 : ms / 1000;
-      lean.x += (target.x - lean.x) * 0.05;
-      lean.y += (target.y - lean.y) * 0.05;
+      const t = still ? 8 : ms / 1000;
+      lean.x += (target.x - lean.x) * 0.03;
+      lean.y += (target.y - lean.y) * 0.03;
 
-      const rotY = t * 0.28 + lean.x * 0.7;
-      const rotX = 0.4 + Math.sin(t * 0.21) * 0.18 + lean.y * 0.45;
+      const rotY = t * 0.09 + lean.x * 0.35;
+      const rotX = 0.4 + Math.sin(t * 0.07) * 0.12 + lean.y * 0.2;
       const sy = Math.sin(rotY);
       const cy = Math.cos(rotY);
       const sx = Math.sin(rotX);
       const cx = Math.cos(rotX);
-      const unit = Math.min(width, height) * 0.2;
+      const unit = Math.min(width, height) * 0.12;
       const midX = width * 0.5;
-      const midY = height * 0.48;
+      const midY = height * 0.5;
 
-      const project = ([x, y, z]: Vec) => {
+      const project = ([x, y, z]: Vec): Point => {
         const x1 = x * cy + z * sy;
         const z1 = -x * sy + z * cy;
         const y1 = y * cx - z1 * sx;
         const z2 = y * sx + z1 * cx;
-        const p = 5 / (5 + z2);
-        return { x: midX + x1 * unit * p, y: midY + y1 * unit * p, depth: (1.9 - z2) / 3.8 };
+        const p = 9 / (9 + z2);
+        return {
+          x: midX + x1 * unit * p,
+          y: midY + y1 * unit * p,
+          depth: Math.max(0, Math.min(1, (1.9 - z2) / 3.8)),
+        };
       };
 
-      const line = (
-        a: ReturnType<typeof project>,
-        b: ReturnType<typeof project>,
-        rgb: string,
-        strength: number,
-        widthPx: number,
-      ) => {
-        const alpha = Math.max(0.06, Math.min(1, (a.depth + b.depth) / 2)) * strength;
-        ctx.strokeStyle = `rgba(${rgb}, ${alpha})`;
-        ctx.lineWidth = widthPx;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
+      const line = (layer: number, a: Point, b: Point) => {
+        const band = Math.min(BANDS - 1, Math.floor(((a.depth + b.depth) / 2) * BANDS));
+        buckets[layer][band].push(a.x, a.y, b.x, b.y);
       };
 
       // The halo behind the star is a CSS layer (.hero__core::before), not drawn here.
       ctx.clearRect(0, 0, width, height);
+      for (const layer of buckets) for (const band of layer) band.length = 0;
 
+      const satellites: Point[] = [];
       for (const [index, ring] of RINGS.entries()) {
         const cosX = Math.cos(ring.tiltX);
         const sinX = Math.sin(ring.tiltX);
@@ -138,38 +145,56 @@ export default function StarCore() {
         let previous = project(at(0));
         for (let step = 1; step <= 48; step++) {
           const next = project(at((step / 48) * Math.PI * 2));
-          if (step % 3 !== 0) line(previous, next, "4, 102, 200", 0.75, 1);
+          if (step % 3 !== 0) line(0, previous, next);
           previous = next;
         }
-        const satellite = project(at(t * ring.speed + index * 2.1));
-        const size = 3 + satellite.depth * 2.5;
-        const glow = 0.4 + satellite.depth * 0.6;
-        // Glow is stacked translucent discs rather than shadowBlur, which is slow in Firefox.
-        for (const [scale, alpha] of [
-          [3.2, 0.1],
-          [2, 0.22],
-          [1, 1],
-        ]) {
-          ctx.fillStyle = `rgba(255, 166, 61, ${glow * alpha})`;
-          ctx.beginPath();
-          ctx.arc(satellite.x, satellite.y, size * scale, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        satellites.push(project(at(t * ring.speed + index * 2.1)));
       }
 
       const corners = star.verts.map(project);
-      for (const [a, b] of star.edges) line(corners[a], corners[b], "4, 102, 200", 0.9, 1.2);
+      for (const [a, b] of star.edges) line(0, corners[a], corners[b]);
 
-      star.faces.forEach((face, i) => {
-        const reach = 1.75 + 0.38 * Math.sin(t * 1.25 + i * 1.7);
+      const tips = star.faces.map((face, i) => {
+        // A slow breath rather than a pulse: the spikes move by a few percent over many seconds.
+        const reach = 1.85 + 0.07 * Math.sin(t * 0.35 + i * 1.7);
         const tip = project([star.tips[i][0] * reach, star.tips[i][1] * reach, star.tips[i][2] * reach]);
-        for (const corner of face) {
-          line(corners[corner], tip, "92, 200, 255", 0.25, 5);
-          line(corners[corner], tip, "150, 220, 255", 1, 1.1);
-        }
-        ctx.fillStyle = `rgba(232, 238, 249, ${0.25 + tip.depth * 0.75})`;
-        ctx.fillRect(tip.x - 1.5, tip.y - 1.5, 3, 3);
+        for (const corner of face) line(1, corners[corner], tip);
+        return tip;
       });
+
+      LAYERS.forEach((layer, l) => {
+        ctx.lineWidth = layer.width;
+        buckets[l].forEach((band, b) => {
+          if (!band.length) return;
+          const alpha = (0.1 + (0.9 * (b + 0.5)) / BANDS) * layer.strength;
+          ctx.strokeStyle = `rgba(${layer.rgb}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          for (let k = 0; k < band.length; k += 4) {
+            ctx.moveTo(band[k], band[k + 1]);
+            ctx.lineTo(band[k + 2], band[k + 3]);
+          }
+          ctx.stroke();
+        });
+      });
+
+      for (const tip of tips) {
+        ctx.fillStyle = `rgba(232, 238, 249, ${0.2 + tip.depth * 0.7})`;
+        ctx.fillRect(tip.x - 1.25, tip.y - 1.25, 2.5, 2.5);
+      }
+
+      // Glow is stacked translucent discs rather than shadowBlur, which is slow in Firefox.
+      for (const satellite of satellites) {
+        const size = 2 + satellite.depth * 1.5;
+        const glow = 0.35 + satellite.depth * 0.65;
+        ctx.fillStyle = `rgba(255, 166, 61, ${glow * 0.16})`;
+        ctx.beginPath();
+        ctx.arc(satellite.x, satellite.y, size * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 166, 61, ${glow})`;
+        ctx.beginPath();
+        ctx.arc(satellite.x, satellite.y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       if (!still && visible) raf = requestAnimationFrame(draw);
     };
@@ -194,7 +219,7 @@ export default function StarCore() {
     raf = requestAnimationFrame(draw);
     watcher.observe(canvas);
     window.addEventListener("resize", onResize);
-    window.addEventListener("pointermove", onMove, { passive: true });
+    if (!still) window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       watcher.disconnect();
