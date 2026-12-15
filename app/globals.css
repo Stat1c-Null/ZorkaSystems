@@ -1422,6 +1422,11 @@ button.panel:hover {
   border: 1px solid var(--line-strong);
 }
 
+/* Full screen shows the whole picture in its own proportions. */
+.lightbox__stage img {
+  aspect-ratio: auto;
+}
+
 .lightbox__bar {
   display: flex;
   flex-wrap: wrap;
@@ -1720,9 +1725,12 @@ button.panel:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .gallery__item:first-child .mock,
-  .gallery__item:first-child img {
+  .gallery__item:first-child .mock {
     aspect-ratio: 16 / 10;
+  }
+
+  .gallery__item:first-child img {
+    aspect-ratio: auto;
   }
 
   .hero .btn-row,

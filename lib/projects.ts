@@ -47,13 +47,35 @@ export const categoryLabels: Record<ServiceId, string> = {
   bot: "Bot",
 };
 
-// TODO: replace every screenshotPending() below with real screenshots before publishing.
-const screenshotPending = (variant: MockVariant, seed: number): Media => ({
-  kind: "mock",
-  variant,
-  seed,
-  caption: "Placeholder art, screenshot to come",
+/** A screenshot stored in public/portfolio. Sizes other than 1920x1200 must be passed in. */
+const shot = (file: string, caption: string, alt: string, width = 1920, height = 1200): Media => ({
+  kind: "image",
+  src: `/portfolio/${file}.webp`,
+  alt,
+  width,
+  height,
+  caption,
 });
+
+const precisionTechHome = shot(
+  "precision-tech-home",
+  "Home page",
+  "Precision Tech home page with a service van, the headline Expert Residential HVAC Installation and Repair, and a Request Service button",
+);
+
+const gymbroWeight = shot(
+  "gymbro-weight",
+  "Body weight against the goal, with a projected finish date",
+  "GymBro analytics page with a body weight trend line, the planned pace, and tiles for current weight, goal and projected date",
+  1856,
+  900,
+);
+
+const nemanHome = shot(
+  "neman-home",
+  "Home page",
+  "Neman LLC home page with a remodeled bathroom behind the headline Transform Your Home with Expert Remodeling",
+);
 
 export const projects: Project[] = [
   {
@@ -89,8 +111,20 @@ export const projects: Project[] = [
         ],
       },
     ],
-    cover: screenshotPending("browser", 3),
-    gallery: [screenshotPending("browser", 3)],
+    cover: precisionTechHome,
+    gallery: [
+      shot(
+        "precision-tech-services",
+        "Services, each with its own page",
+        "Five service cards: HVAC installation, air conditioning repair, heating, emergency service and thermostat installation",
+      ),
+      shot(
+        "precision-tech-request",
+        "Service request form",
+        "Request Service form with fields for name, email, phone, service needed and a description",
+      ),
+      precisionTechHome,
+    ],
     theme: { accent: "#5cc8ff", glow: "#0466c8", layout: "split" },
     demo: false,
   },
@@ -105,7 +139,7 @@ export const projects: Project[] = [
     services: ["Product design", "Frontend", "Data and sign-in", "Analytics"],
     stack: ["Angular", "Firebase", "Chart.js"],
     summary:
-      "A web application for people who lift. Members log their workouts week by week, reuse the routines they repeat, and see their progress, records and body weight on one dashboard.",
+      "A web application for people who lift. Members log their workouts week by week, reuse the routines they repeat, and follow their progress, records and body weight over time.",
     sections: [
       {
         heading: "The idea",
@@ -129,9 +163,39 @@ export const projects: Project[] = [
         ],
       },
     ],
-    cover: screenshotPending("dashboard", 2),
-    gallery: [screenshotPending("dashboard", 2)],
-    theme: { accent: "#7df0c8", glow: "#023e7d", layout: "stacked" },
+    cover: gymbroWeight,
+    gallery: [
+      shot(
+        "gymbro-weeks",
+        "A training week at a glance",
+        "GymBro week view with seven day columns listing exercises, sets, reps and weights",
+        1856,
+        913,
+      ),
+      gymbroWeight,
+      shot(
+        "gymbro-totals",
+        "Training totals, broken down by exercise",
+        "GymBro totals for training days, sets, reps and weight lifted, above a table ranking exercises by volume",
+        1852,
+        901,
+      ),
+      shot(
+        "gymbro-sets",
+        "Saved day and week routines",
+        "GymBro sets page with a saved chest day and a saved seven-day week",
+        1856,
+        909,
+      ),
+      shot(
+        "gymbro-workouts",
+        "Exercise library, grouped by muscle",
+        "GymBro workouts page with exercises grouped under cardio, legs, shoulders and arms",
+        1859,
+        902,
+      ),
+    ],
+    theme: { accent: "#c79bff", glow: "#0466c8", layout: "stacked" },
     demo: false,
   },
   {
@@ -167,8 +231,30 @@ export const projects: Project[] = [
         ],
       },
     ],
-    cover: screenshotPending("browser", 11),
-    gallery: [screenshotPending("browser", 11)],
+    cover: nemanHome,
+    gallery: [
+      shot(
+        "neman-portfolio",
+        "Project portfolio, filtered by room",
+        "Neman LLC portfolio filtered to master bathrooms, showing a grid of finished bathroom photos",
+      ),
+      shot(
+        "neman-viewer",
+        "Project viewer with a before and after switch",
+        "A finished master bathroom open in the project viewer, with Before and After buttons above the photo",
+      ),
+      shot(
+        "neman-services",
+        "Services on the home page",
+        "Bathroom and kitchen remodeling cards, each with a large photo and a short description",
+      ),
+      shot(
+        "neman-estimate",
+        "Free estimate form",
+        "Request Free Estimate page with a form beside a three-step explanation of what happens next",
+      ),
+      nemanHome,
+    ],
     theme: { accent: "#ffa63d", glow: "#0353a4", layout: "split" },
     demo: false,
   },

@@ -15,7 +15,7 @@ export default function PortfolioPage() {
       <PageHead
         title="Portfolio"
         ghost="Work"
-        lede="A selection of projects. Open one to read what the problem was, what we built and how it looks."
+        lede="A selection of projects. Open one to read who it is for, what we built and how it looks."
       >
         <ButtonLink href="/services">What we build</ButtonLink>
       </PageHead>

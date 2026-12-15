@@ -24,7 +24,7 @@ export default function Gallery({ items, accent }: { items: Media[]; accent: str
               dialog.current?.showModal();
             }}
           >
-            <ProjectMedia media={media} accent={accent} />
+            <ProjectMedia media={media} accent={accent} sizes={i === 0 ? "100vw" : undefined} />
             <span className="gallery__cap">{media.caption}</span>
           </button>
         ))}
@@ -40,7 +40,7 @@ export default function Gallery({ items, accent }: { items: Media[]; accent: str
         }}
       >
         <div className="lightbox__stage">
-          <ProjectMedia key={active} media={items[active]} accent={accent} />
+          <ProjectMedia key={active} media={items[active]} accent={accent} sizes="100vw" />
         </div>
         <div className="lightbox__bar">
           <p aria-live="polite">

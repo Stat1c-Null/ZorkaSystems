@@ -58,7 +58,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <Reveal>
         <div className="project__cover panel">
-          <ProjectMedia media={project.cover} accent={project.theme.accent} />
+          <ProjectMedia media={project.cover} accent={project.theme.accent} sizes="100vw" />
         </div>
       </Reveal>
 
