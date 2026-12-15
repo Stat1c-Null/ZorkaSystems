@@ -16,11 +16,13 @@ const FILTERS: { id: ServiceId | "all"; label: string }[] = [
 export default function PortfolioGrid({ projects }: { projects: Project[] }) {
   const [filter, setFilter] = useState<ServiceId | "all">("all");
   const shown = filter === "all" ? projects : projects.filter((p) => p.category === filter);
+  // Only offer filters that lead somewhere.
+  const filters = FILTERS.filter((f) => f.id === "all" || projects.some((p) => p.category === f.id));
 
   return (
     <>
       <div className="filters" role="group" aria-label="Filter projects by type">
-        {FILTERS.map((f) => (
+        {filters.map((f) => (
           <button
             key={f.id}
             type="button"

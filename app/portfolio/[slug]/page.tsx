@@ -46,6 +46,14 @@ export default async function ProjectPage({ params }: Props) {
         </div>
         <h1 className="page-head__title">{project.title}</h1>
         <p className="lede">{project.tagline}</p>
+        {project.url && (
+          <div className="btn-row">
+            <a href={project.url} className="btn btn--solid" target="_blank" rel="noopener noreferrer">
+              Visit the live site
+              <span className="btn__chev" aria-hidden="true" />
+            </a>
+          </div>
+        )}
       </header>
 
       <Reveal>

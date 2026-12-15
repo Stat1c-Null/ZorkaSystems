@@ -27,6 +27,8 @@ export type Project = {
   category: ServiceId;
   year: number;
   client: string;
+  /** Public address of the finished work. Shows a "Visit the live site" button when set. */
+  url?: string;
   services: string[];
   stack: string[];
   summary: string;
@@ -45,173 +47,130 @@ export const categoryLabels: Record<ServiceId, string> = {
   bot: "Bot",
 };
 
-// All four entries are test projects with placeholder content.
+// TODO: replace every screenshotPending() below with real screenshots before publishing.
+const screenshotPending = (variant: MockVariant, seed: number): Media => ({
+  kind: "mock",
+  variant,
+  seed,
+  caption: "Placeholder art, screenshot to come",
+});
+
 export const projects: Project[] = [
   {
-    slug: "helix-commerce",
-    title: "Helix Commerce",
-    tagline: "A storefront rebuilt around speed.",
+    slug: "precision-tech-hvac",
+    title: "Precision Tech HVAC",
+    tagline: "A heating and cooling company's website, built around the service request.",
     category: "web",
     year: 2026,
-    client: "Test client",
-    services: ["Design", "Frontend", "CMS setup"],
-    stack: ["Next.js", "TypeScript", "Headless CMS"],
+    client: "Precision Tech LLC",
+    url: "https://precisiontechhvac.com",
+    services: ["Design", "Frontend", "Backend", "Admin area"],
+    stack: ["React", "Tailwind CSS", "Node.js", "Express"],
     summary:
-      "Test project. A fictional online store moved from a slow template to a custom storefront with a product catalogue the client edits on their own.",
+      "A company website for a residential HVAC contractor. It explains each service in plain terms and takes a homeowner from a broken furnace to a submitted service request in a few steps.",
     sections: [
       {
-        heading: "The problem",
+        heading: "The client",
         body: [
-          "The old store took too long to open on a phone, and every catalogue change went through a developer. Seasonal launches kept slipping.",
-          "The brief was short: make it fast, make it editable, keep the checkout the customers already trust.",
+          "Precision Tech LLC installs and repairs heating and cooling systems in private homes, with emergency service around the clock. Its visitors range from people comparing the cost of a new unit to people whose heating has just stopped.",
         ],
       },
       {
         heading: "What we built",
         body: [
-          "A storefront that renders product pages ahead of time and updates them the moment the catalogue changes. Editors work in a content system with live preview.",
-          "Filters, search and cart run without full page reloads, so browsing feels immediate.",
+          "A site with a dedicated page for each line of work: installation, air conditioning repair, heating, emergency service and thermostats. The pages answer the questions homeowners ask first, such as the signs that a system needs repair and how a heat pump compares with a furnace.",
+          "A request form collects contact details, the type of service and a description of the problem, then confirms that the company will reply within 24 hours. The form is linked from the main menu, so it is one click away on every page.",
         ],
       },
       {
-        heading: "Outcome",
+        heading: "Behind the scenes",
         body: [
-          "This is placeholder text for the result of a test project. Replace it with measured results from a real engagement.",
+          "The owner has a password-protected admin area for the project gallery. Photos of finished jobs can be uploaded, described, edited and removed there without calling a developer.",
         ],
       },
     ],
-    cover: { kind: "mock", variant: "browser", seed: 3, caption: "Storefront home" },
-    gallery: [
-      { kind: "mock", variant: "browser", seed: 3, caption: "Storefront home" },
-      { kind: "mock", variant: "browser", seed: 11, caption: "Product page" },
-      { kind: "mock", variant: "dashboard", seed: 5, caption: "Catalogue editor" },
-      { kind: "mock", variant: "phone", seed: 8, caption: "Mobile checkout" },
-    ],
+    cover: screenshotPending("browser", 3),
+    gallery: [screenshotPending("browser", 3)],
     theme: { accent: "#5cc8ff", glow: "#0466c8", layout: "split" },
-    demo: true,
+    demo: false,
   },
   {
-    slug: "orbit-ops",
-    title: "Orbit Ops",
-    tagline: "One screen for a logistics team's whole day.",
+    slug: "gymbro",
+    title: "GymBro",
+    tagline: "A training log that shows whether the work is paying off.",
     category: "app",
     year: 2026,
-    client: "Test client",
-    services: ["Product scoping", "Frontend", "Backend"],
-    stack: ["React", "Node.js", "PostgreSQL"],
+    client: "In-house product",
+    url: "https://gymbroapp.replit.app",
+    services: ["Product design", "Frontend", "Data and sign-in", "Analytics"],
+    stack: ["Angular", "Firebase", "Chart.js"],
     summary:
-      "Test project. A fictional operations dashboard that replaces a tangle of spreadsheets with live shipment tracking, roles and alerts.",
+      "A web application for people who lift. Members log their workouts week by week, reuse the routines they repeat, and see their progress, records and body weight on one dashboard.",
     sections: [
       {
-        heading: "The problem",
+        heading: "The idea",
         body: [
-          "Dispatchers were tracking shipments across several spreadsheets and a group chat. Nobody had the full picture, and late deliveries surfaced only after a customer called.",
+          "Logging a workout should take less time than resting between sets. GymBro is built around that: pick an exercise, enter the sets, move on. The app turns those entries into something worth looking back at.",
         ],
       },
       {
         heading: "What we built",
         body: [
-          "A web application with a live board of every shipment, filters per region and an alert the moment a delivery falls behind.",
-          "Managers, dispatchers and drivers each see a view built for their job, with permissions to match.",
+          "A weekly training log for lifting and cardio, with reps, weight, time and heart rate. A day or a whole week can be saved as a set and dropped onto a later day or week.",
+          "Analytics break training down by exercise and by muscle group over a chosen date range, and a records page keeps the personal best for every exercise logged.",
+          "Body weight has its own tracker. Set a goal and a target date, and the app shows the current pace and a projected finish date.",
         ],
       },
       {
-        heading: "Outcome",
+        heading: "Details that matter",
         body: [
-          "This is placeholder text for the result of a test project. Replace it with measured results from a real engagement.",
+          "Members can sign in with an email address or a Google account, and add friends to keep each other honest. Units, muscle groups and the light or dark theme are all adjustable.",
+          "A changelog inside the app lists what shipped in each release.",
         ],
       },
     ],
-    cover: { kind: "mock", variant: "dashboard", seed: 2, caption: "Live shipment board" },
-    gallery: [
-      { kind: "mock", variant: "dashboard", seed: 2, caption: "Live shipment board" },
-      { kind: "mock", variant: "dashboard", seed: 9, caption: "Regional report" },
-      { kind: "mock", variant: "browser", seed: 6, caption: "Driver view" },
-    ],
-    theme: { accent: "#ffa63d", glow: "#0353a4", layout: "stacked" },
-    demo: true,
+    cover: screenshotPending("dashboard", 2),
+    gallery: [screenshotPending("dashboard", 2)],
+    theme: { accent: "#7df0c8", glow: "#023e7d", layout: "stacked" },
+    demo: false,
   },
   {
-    slug: "pulse-fitness",
-    title: "Pulse Fitness",
-    tagline: "Training plans that fit in a pocket.",
-    category: "mobile",
-    year: 2025,
-    client: "Test client",
-    services: ["Interface design", "iOS and Android build", "Store release"],
-    stack: ["React Native", "TypeScript", "Push notifications"],
+    slug: "neman-remodeling",
+    title: "Neman LLC",
+    tagline: "A remodeling contractor's work, shown before and after.",
+    category: "web",
+    year: 2026,
+    client: "Neman LLC",
+    url: "https://nemanllc.replit.app",
+    services: ["Design", "Frontend", "Backend", "Photo portfolio"],
+    stack: ["React", "Tailwind CSS", "Node.js", "Express"],
     summary:
-      "Test project. A fictional fitness studio app for booking classes, following a plan and tracking progress, released on both stores from one codebase.",
+      "A website for a home remodeling company whose best argument is its finished work. The site puts 49 completed projects up front and gives visitors one clear next step: request a free estimate.",
     sections: [
       {
-        heading: "The problem",
+        heading: "The client",
         body: [
-          "Members booked classes by phone and tracked workouts on paper. The studio wanted one app that covered both and worked in a basement gym with no signal.",
+          "Neman LLC remodels bathrooms, kitchens, fireplaces and staircases. Homeowners choosing a contractor want to see real rooms, so the photos had to carry the site.",
         ],
       },
       {
         heading: "What we built",
         body: [
-          "A mobile app with class booking, a daily plan and progress rings. Workouts are stored on the device and sync when the connection returns.",
-          "Reminders arrive as push notifications the member can tune or switch off.",
+          "A portfolio of 49 projects that visitors can filter by type, from master bathrooms and kitchen backsplashes to saunas and staircases. Each project opens into its own photo set, and twelve of them show the space before and after the work.",
+          "A services page explains each kind of remodel and how a job runs, from the first consultation to the final walkthrough.",
         ],
       },
       {
-        heading: "Outcome",
+        heading: "From visitor to estimate",
         body: [
-          "This is placeholder text for the result of a test project. Replace it with measured results from a real engagement.",
+          "The estimate form asks for the project type and a short description, and the page spells out what happens next: a review, a consultation and a detailed estimate.",
         ],
       },
     ],
-    cover: { kind: "mock", variant: "phone", seed: 4, caption: "Daily plan" },
-    gallery: [
-      { kind: "mock", variant: "phone", seed: 4, caption: "Daily plan" },
-      { kind: "mock", variant: "phone", seed: 13, caption: "Class booking" },
-      { kind: "mock", variant: "dashboard", seed: 7, caption: "Studio admin" },
-    ],
-    theme: { accent: "#7df0c8", glow: "#023e7d", layout: "split" },
-    demo: true,
-  },
-  {
-    slug: "relay-support-bot",
-    title: "Relay",
-    tagline: "A support bot that knows when to call a human.",
-    category: "bot",
-    year: 2025,
-    client: "Test client",
-    services: ["Conversation design", "Bot build", "CRM integration"],
-    stack: ["Node.js", "Telegram Bot API", "Webhooks"],
-    summary:
-      "Test project. A fictional messenger bot that answers order questions, books callbacks and hands the conversation to a person when it gets stuck.",
-    sections: [
-      {
-        heading: "The problem",
-        body: [
-          "The support inbox was mostly the same five questions. Answers were slow at night and on weekends, when most orders came in.",
-        ],
-      },
-      {
-        heading: "What we built",
-        body: [
-          "A bot that looks up orders, changes delivery slots and answers common questions in the messenger customers already use.",
-          "When it cannot help, it passes the full conversation to a support agent, so the customer never repeats themselves.",
-        ],
-      },
-      {
-        heading: "Outcome",
-        body: [
-          "This is placeholder text for the result of a test project. Replace it with measured results from a real engagement.",
-        ],
-      },
-    ],
-    cover: { kind: "mock", variant: "chat", seed: 1, caption: "Order lookup conversation" },
-    gallery: [
-      { kind: "mock", variant: "chat", seed: 1, caption: "Order lookup conversation" },
-      { kind: "mock", variant: "chat", seed: 10, caption: "Handover to an agent" },
-      { kind: "mock", variant: "dashboard", seed: 12, caption: "Conversation log" },
-    ],
-    theme: { accent: "#c79bff", glow: "#0466c8", layout: "stacked" },
-    demo: true,
+    cover: screenshotPending("browser", 11),
+    gallery: [screenshotPending("browser", 11)],
+    theme: { accent: "#ffa63d", glow: "#0353a4", layout: "split" },
+    demo: false,
   },
 ];
 

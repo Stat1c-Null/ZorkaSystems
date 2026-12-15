@@ -1272,6 +1272,13 @@ button.panel:hover {
   object-fit: cover;
 }
 
+/* Screenshots are cropped from the bottom, so the top of the page stays in view. */
+.work-card__art img,
+.project__cover img,
+.gallery__item img {
+  object-position: top;
+}
+
 .project__body {
   display: grid;
   gap: clamp(28px, 5vw, 80px);
@@ -1713,7 +1720,8 @@ button.panel:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .gallery__item:first-child .mock {
+  .gallery__item:first-child .mock,
+  .gallery__item:first-child img {
     aspect-ratio: 16 / 10;
   }
 
